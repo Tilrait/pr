@@ -32,6 +32,8 @@ public static class RepositoryDependencyInjection
         services.AddScoped<IExportConfigurationRepository, ExportConfigurationRepository>();
         services.AddScoped<IExportConfigurationVersionRepository, ExportConfigurationVersionRepository>();
         services.AddScoped<IExportTemplateVersionRepository, ExportTemplateVersionRepository>();
+        services.AddScoped<ICustomGroupRepository, CustomGroupRepository>();
+        services.AddScoped<ICustomGroupMemberRepository, CustomGroupMemberRepository>();
 
         return services;
     }

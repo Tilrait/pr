@@ -19,4 +19,6 @@ public partial class Student
     public virtual ICollection<StudentDisciplineGrade> StudentDisciplineGrades { get; set; } = new List<StudentDisciplineGrade>();
 
     public virtual ICollection<StudentLicense> StudentLicenses { get; set; } = new List<StudentLicense>();
+
+    public virtual ICollection<CustomGroupMember> CustomGroupMemberships { get; set; } = new List<CustomGroupMember>();
 }

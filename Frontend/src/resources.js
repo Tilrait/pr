@@ -8,6 +8,7 @@ const date = (key, label, required = true, group) => ({ key, label, type: 'date'
 export const RESOURCE_GROUPS = [
   { id: 'directory', label: 'Основные справочники', resources: ['organizations', 'suborganizations', 'employees', 'positions', 'employeePositions', 'students'] },
   { id: 'study', label: 'Учебный процесс', resources: ['studyPrograms', 'studyPlans', 'studyGroups', 'disciplines', 'fgosDisciplines', 'fgosDisciplineMappings', 'studyPlanDisciplines'] },
+  { id: 'customGroups', label: 'Произвольные группы', resources: ['customGroups', 'customGroupMembers'] },
   { id: 'performance', label: 'Успеваемость', resources: ['importBatches', 'academicPerformanceRecords', 'studentDisciplineGrades'] },
   { id: 'licenses', label: 'Лицензии', resources: ['licenses', 'studentLicenses', 'studentLicenseHistories'] },
   { id: 'attestation', label: 'Аттестации', resources: ['attestationCommissions', 'attestationCommissionMembers'] },
@@ -49,7 +50,15 @@ export const RESOURCES = {
   },
   studyGroups: {
     group: 'study', route: 'study-groups', endpoint: '/api/study-groups', label: 'Учебные группы', singular: 'группу', description: 'Группы и их связи с подразделениями и учебными планами.',
-    fields: [text('name', 'Название группы'), relation('suborganizationId', 'Подразделение', 'suborganizations'), relation('studyProgramId', 'Образовательная программа', 'studyPrograms', false), relation('studyPlanId', 'Учебный план', 'studyPlans', false)], columns: [['name', 'Группа'], ['suborganizationId', 'ID подразделения'], ['studyProgramId', 'ID программы'], ['studyPlanId', 'ID учебного плана']],
+    fields: [text('name', 'Название группы'), relation('suborganizationId', 'Подразделение', 'suborganizations'), relation('studyProgramId', 'Образовательная программа', 'studyPrograms', false), relation('studyPlanId', 'Учебный план', 'studyPlans', false)], columns: [['name', 'Группа'], ['suborganizationName', 'Подразделение'], ['studyProgramName', 'Программа'], ['studyPlanName', 'Учебный план']],
+  },
+  customGroups: {
+    group: 'customGroups', route: 'custom-groups', endpoint: '/api/custom-groups', label: 'Произвольные группы', singular: 'произвольную группу', description: 'Группы студентов, собранные вручную: для практик, подгрупп и экспорта документов. Студент может входить в несколько групп.',
+    fields: [text('name', 'Название группы'), longText('description', 'Описание', false), relation('studyProgramId', 'Образовательная программа', 'studyPrograms', false)], columns: [['name', 'Название'], ['description', 'Описание'], ['studyProgramName', 'Программа'], ['createdAt', 'Создана']],
+  },
+  customGroupMembers: {
+    group: 'customGroups', route: 'custom-group-members', endpoint: '/api/custom-group-members', label: 'Состав произвольных групп', singular: 'студента в группу', description: 'Прикрепление студентов к произвольным группам. Одна пара «группа — студент» допускается один раз.', immutable: true,
+    fields: [relation('customGroupId', 'Произвольная группа', 'customGroups'), relation('studentId', 'Студент', 'students')], columns: [['customGroupName', 'Группа'], ['studentFullName', 'Студент']],
   },
   disciplines: {
     group: 'study', route: 'disciplines', endpoint: '/api/disciplines', label: 'Дисциплины', singular: 'дисциплину', description: 'Дисциплины учебных подразделений.',
@@ -146,6 +155,13 @@ export const RESOURCE_FILTERS = {
     number('semesterNumber', 'Семестр', false), text('controlForm', 'Форма контроля', false),
     text('fgosDisciplineCode', 'Код дисциплины ФГОС', false), text('fgosDisciplineName', 'Название дисциплины ФГОС', false),
   ],
+  customGroups: [
+    text('search', 'Название', false), relation('studyProgramId', 'Образовательная программа', 'studyPrograms', false),
+  ],
+  customGroupMembers: [
+    relation('customGroupId', 'Произвольная группа', 'customGroups', false), relation('studentId', 'Студент', 'students', false),
+    text('studentName', 'ФИО студента', false),
+  ],
   importBatches: [
     text('semester', 'Семестр', false), text('sourceFileName', 'Имя файла', false), date('importedFrom', 'Импортировано с', false),
     date('importedTo', 'Импортировано по', false), number('rowCount', 'Количество строк', false),
@@ -177,7 +193,7 @@ export const RESOURCE_BY_ROUTE = Object.fromEntries(Object.entries(RESOURCES).ma
 export function displayValue(row, key) {
   const value = row?.[key];
   if (value === null || value === undefined || value === '') return '—';
-  if ((key === 'date' || key === 'importedAt') && !Number.isNaN(Date.parse(value))) {
+  if ((key === 'date' || key === 'importedAt' || key === 'createdAt') && !Number.isNaN(Date.parse(value))) {
     return new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium' }).format(new Date(value));
   }
   if (key === 'admissionBase') return value === 9 ? 'После 9 класса' : value === 11 ? 'После 11 класса' : value;
@@ -188,6 +204,7 @@ export function optionLabel(row, source) {
   const labelKeys = {
     organizations: ['name'], suborganizations: ['name'], employees: ['fullName'], positions: ['title'], students: ['lastName', 'firstName', 'patronymic'],
     studyPrograms: ['name', 'specialtyCode'], studyPlans: ['name', 'admissionYear'], studyGroups: ['name'], disciplines: ['code', 'name'], fgosDisciplines: ['code', 'name'],
+    customGroups: ['name'], customGroupMembers: ['customGroupName', 'studentFullName'],
     importBatches: ['sourceFileName', 'semester'], academicPerformanceRecords: ['id', 'sourceRowNumber'], licenses: ['name'], studentLicenses: ['studentFullName', 'licenseName'],
     attestationCommissions: ['id', 'semesterLabel'], attestationCommissionMembers: ['fullName', 'role'],
   }[source] || ['id'];

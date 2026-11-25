@@ -24,6 +24,7 @@ builder.Services.AddExceptionHandler<StudentDisciplineGradeExceptionHandler>();
 builder.Services.AddExceptionHandler<AcademicPerformanceRecordExceptionHandler>();
 builder.Services.AddExceptionHandler<StudyGroupExceptionHandler>();
 builder.Services.AddExceptionHandler<StudentExceptionHandler>();
+builder.Services.AddExceptionHandler<CustomGroupExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 WebApplication app = builder.Build();

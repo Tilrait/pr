@@ -14,7 +14,11 @@ public sealed class StudyGroupRepository(AppDbContext db) : IStudyGroupRepositor
         int? studyPlanId,
         CancellationToken cancellationToken)
     {
-        IQueryable<StudyGroup> query = db.StudyGroups.AsNoTracking();
+        IQueryable<StudyGroup> query = db.StudyGroups
+            .AsNoTracking()
+            .Include(x => x.Suborganization)
+            .Include(x => x.StudyProgram)
+            .Include(x => x.StudyPlan);
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -50,6 +54,9 @@ public sealed class StudyGroupRepository(AppDbContext db) : IStudyGroupRepositor
         CancellationToken cancellationToken)
     {
         return await db.StudyGroups
+            .Include(x => x.Suborganization)
+            .Include(x => x.StudyProgram)
+            .Include(x => x.StudyPlan)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 

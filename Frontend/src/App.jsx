@@ -297,7 +297,7 @@ function App() {
                     : visibleRows.map((row) => <tr key={row.id}>
                       <td className="muted-cell">{row.id}</td>
                       {resource.columns.map(([key]) => <td key={key}>{displayValue(row, key)}</td>)}
-                      <td><RowActions onEdit={() => setDialog({ mode: 'edit', item: row, error: '' })} onDelete={() => setDialog({ mode: 'delete', item: row, error: '' })} /></td>
+                      <td><RowActions onEdit={resource.immutable ? null : () => setDialog({ mode: 'edit', item: row, error: '' })} onDelete={() => setDialog({ mode: 'delete', item: row, error: '' })} /></td>
                     </tr>)}
               </tbody>
             </table>
@@ -320,7 +320,7 @@ function App() {
             <p className="dialog-copy">Заполните поля и сохраните запись в разделе «{resource.label}».</p>
             {dialog.optionsError && <div className="notice notice-error" role="alert">Не удалось загрузить варианты связанных записей: {dialog.optionsError}</div>}
             {optionsLoading && <p className="options-loading"><span className="loader" />Загружаем варианты для связанных полей…</p>}
-            <form className="edit-form" onSubmit={submitForm}>
+            <form className="edit-form" key={optionsLoading ? 'loading-options' : 'ready'} onSubmit={submitForm}>
               <ResourceFields fields={dialog.item ? (resource.editFields || resource.fields) : (resource.createFields || resource.fields)} item={dialog.item} options={options} />
               {dialog.error && <div className="notice notice-error" role="alert">{dialog.error}</div>}
               <div className="dialog-actions"><button className="secondary-action" type="button" disabled={saving} onClick={() => setDialog(null)}>Отмена</button><button className="primary-action" type="submit" disabled={saving}>{saving ? 'Сохраняем…' : 'Сохранить'}</button></div>
@@ -377,7 +377,7 @@ function Field({ field, item, options, autoFocus }) {
 }
 
 function RowActions({ onEdit, onDelete }) {
-  return <div className="row-actions"><button className="icon-action" type="button" onClick={onEdit} aria-label="Редактировать" title="Редактировать">✎</button><button className="icon-action delete-icon" type="button" onClick={onDelete} aria-label="Удалить" title="Удалить">⌫</button></div>;
+  return <div className="row-actions">{onEdit && <button className="icon-action" type="button" onClick={onEdit} aria-label="Редактировать" title="Редактировать">✎</button>}<button className="icon-action delete-icon" type="button" onClick={onDelete} aria-label="Удалить" title="Удалить">⌫</button></div>;
 }
 
 function parseField(value, field) {

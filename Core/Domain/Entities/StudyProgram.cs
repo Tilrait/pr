@@ -23,5 +23,7 @@ public partial class StudyProgram
 
     public virtual ICollection<StudyPlan> StudyPlans { get; set; } = new List<StudyPlan>();
 
+    public virtual ICollection<CustomGroup> CustomGroups { get; set; } = new List<CustomGroup>();
+
     public virtual Suborganization Suborganization { get; set; } = null!;
 }

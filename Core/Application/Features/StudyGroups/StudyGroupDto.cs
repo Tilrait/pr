@@ -7,7 +7,10 @@ public sealed record StudyGroupDto(
     string Name,
     int SuborganizationId,
     int? StudyProgramId,
-    int? StudyPlanId)
+    int? StudyPlanId,
+    string? SuborganizationName,
+    string? StudyProgramName,
+    string? StudyPlanName)
 {
     public static StudyGroupDto From(StudyGroup studyGroup)
     {
@@ -16,6 +19,14 @@ public sealed record StudyGroupDto(
             studyGroup.Name,
             studyGroup.SuborganizationId,
             studyGroup.StudyProgramId,
-            studyGroup.StudyPlanId);
+            studyGroup.StudyPlanId,
+            studyGroup.Suborganization?.Name,
+            studyGroup.StudyProgram is null
+                ? null
+                : $"{studyGroup.StudyProgram.SpecialtyCode} {studyGroup.StudyProgram.Name}",
+            studyGroup.StudyPlan is null
+                ? null
+                : studyGroup.StudyPlan.Name
+                    ?? $"Поступление {studyGroup.StudyPlan.AdmissionYear}, база {studyGroup.StudyPlan.AdmissionBase}");
     }
 }

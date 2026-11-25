@@ -60,6 +60,10 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<ExportTemplateVersion> ExportTemplateVersions { get; set; }
 
+    public virtual DbSet<CustomGroup> CustomGroups { get; set; }
+
+    public virtual DbSet<CustomGroupMember> CustomGroupMembers { get; set; }
+
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -675,6 +679,55 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.StudyGroupId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("export_template_versions_studyGroupId_fkey");
+        });
+
+        modelBuilder.Entity<CustomGroup>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("custom_groups_pkey");
+
+            entity.ToTable("custom_groups");
+
+            entity.HasIndex(e => e.StudyProgramId, "custom_groups_studyProgramId_idx_4b5996c5");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.CreatedAt)
+                .HasPrecision(3)
+                .HasDefaultValueSql("now()")
+                .HasColumnName("createdAt");
+            entity.Property(e => e.Description).HasColumnName("description");
+            entity.Property(e => e.Name).HasColumnName("name");
+            entity.Property(e => e.StudyProgramId).HasColumnName("studyProgramId");
+
+            entity.HasOne(d => d.StudyProgram).WithMany(p => p.CustomGroups)
+                .HasForeignKey(d => d.StudyProgramId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("custom_groups_studyProgramId_fkey");
+        });
+
+        modelBuilder.Entity<CustomGroupMember>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("custom_group_members_pkey");
+
+            entity.ToTable("custom_group_members");
+
+            entity.HasIndex(e => new { e.CustomGroupId, e.StudentId }, "custom_group_members_customGroupId_studentId_key").IsUnique();
+
+            entity.HasIndex(e => e.CustomGroupId, "custom_group_members_customGroupId_idx_5d128cd1");
+
+            entity.HasIndex(e => e.StudentId, "custom_group_members_studentId_idx_bf255322");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.CustomGroupId).HasColumnName("customGroupId");
+            entity.Property(e => e.StudentId).HasColumnName("studentId");
+
+            entity.HasOne(d => d.CustomGroup).WithMany(p => p.Members)
+                .HasForeignKey(d => d.CustomGroupId)
+                .HasConstraintName("custom_group_members_customGroupId_fkey");
+
+            entity.HasOne(d => d.Student).WithMany(p => p.CustomGroupMemberships)
+                .HasForeignKey(d => d.StudentId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("custom_group_members_studentId_fkey");
         });
 
         OnModelCreatingPartial(modelBuilder);
