@@ -42,10 +42,10 @@ public sealed class StudentDisciplineGradeRepository(AppDbContext db) : IStudent
             query = query.Where(x => x.SemesterNumber == semesterNumber.Value);
 
         if (dateFrom.HasValue)
-            query = query.Where(x => x.Date >= dateFrom.Value);
+            query = query.Where(x => x.Date >= DateTimeNormalizer.Normalize(dateFrom.Value));
 
         if (dateTo.HasValue)
-            query = query.Where(x => x.Date <= dateTo.Value);
+            query = query.Where(x => x.Date <= DateTimeNormalizer.Normalize(dateTo.Value));
 
         return await query
             .OrderBy(x => x.Id)
@@ -60,6 +60,8 @@ public sealed class StudentDisciplineGradeRepository(AppDbContext db) : IStudent
 
     public async Task<StudentDisciplineGrade> AddAsync(StudentDisciplineGrade studentDisciplineGrade, CancellationToken cancellationToken)
     {
+        studentDisciplineGrade.Date = DateTimeNormalizer.Normalize(studentDisciplineGrade.Date);
+
         db.StudentDisciplineGrades.Add(studentDisciplineGrade);
 
         await db.SaveChangesAsync(cancellationToken);
@@ -69,6 +71,8 @@ public sealed class StudentDisciplineGradeRepository(AppDbContext db) : IStudent
 
     public async Task UpdateAsync(StudentDisciplineGrade studentDisciplineGrade, CancellationToken cancellationToken)
     {
+        studentDisciplineGrade.Date = DateTimeNormalizer.Normalize(studentDisciplineGrade.Date);
+
         await db.SaveChangesAsync(cancellationToken);
     }
 

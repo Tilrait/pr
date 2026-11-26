@@ -17,10 +17,10 @@ public sealed class ImportBatchRepository(AppDbContext context) : IImportBatchRe
             query = query.Where(importBatch => EF.Functions.ILike(importBatch.SourceFileName, $"%{sourceFileName.Trim()}%"));
 
         if (importedFrom.HasValue)
-            query = query.Where(importBatch => importBatch.ImportedAt >= importedFrom.Value);
+            query = query.Where(importBatch => importBatch.ImportedAt >= DateTimeNormalizer.Normalize(importedFrom.Value));
 
         if (importedTo.HasValue)
-            query = query.Where(importBatch => importBatch.ImportedAt <= importedTo.Value);
+            query = query.Where(importBatch => importBatch.ImportedAt <= DateTimeNormalizer.Normalize(importedTo.Value));
 
         if (rowCount.HasValue)
             query = query.Where(importBatch => importBatch.RowCount == rowCount.Value);
